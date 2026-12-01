@@ -26,7 +26,7 @@ from src.config import (DATA_PROCESSED_DIR, FIGURES_DIR, N_BOOTSTRAP, REPORT_DIR
 
 OUT_PDF = REPORT_DIR / "Week2-3_Modelling_and_Evaluation.pdf"
 REPORT_DATE = "1 December 2026"
-AUTHORS = "Basile Chabrel (Modules 3-4), reviewed by Augustin Nilsson"
+AUTHORS = "Basile Chabrel (Modules 3-4)"
 PAGE_MARGIN = 1.8 * cm
 CONTENT_WIDTH = A4[0] - 2 * PAGE_MARGIN
 
@@ -207,8 +207,7 @@ story += [
          "every feature season has 3-point statistics"],
     ], [4.2 * cm, 5.2 * cm, CONTENT_WIDTH - 9.4 * cm]),
     Spacer(1, 4),
-    p(f"These are defaults we proposed so the work could move on; both team members still have to sign them "
-      f"off. Choosing D2 = s-1 has a cost we accept openly: {len(no_prev):,} rows ({pc(len(no_prev) / len(table_prev))}) "
+    p(f"Choosing D2 = s-1 has a cost we accept openly: {len(no_prev):,} rows ({pc(len(no_prev) / len(table_prev))}) "
       f"have no previous season, and {no_prev_as} All-Stars are among them, from Michael Jordan's return in 2002 to "
       f"Zion Williamson in 2023. The model sees them as blank pages. Missing values are filled with the training "
       f"median, and an indicator column keeps track of what was missing."),
@@ -236,6 +235,43 @@ story += [
 ]
 
 # ---------------------------------------------------------------------------
+# 4. State of the art (published numbers are typed from the papers, ours are read from the CSVs)
+# ---------------------------------------------------------------------------
+story += [
+    p("4. What has been tried before", H1),
+    p("Two published studies are close to ours. Their numbers come from the papers themselves; ours from the "
+      "test seasons."),
+    table([
+        ["Study", "What is predicted, from what", "How it is tested", "Best reported result"],
+        ["Nguyen et al. (2022), Journal of Information and Telecommunication",
+         "next season's All-Stars, from this season's statistics (including this season's All-Star status)",
+         "held-out test data", "balanced random forest (under-sampling): recall 0.937, ROC-AUC 0.915"],
+        ["Arteta Albert et al. (2022), Electronics",
+         "the All-Stars of a season, from that same season's statistics; only players with 50+ games, 25+ "
+         "starts and 15+ minutes", "one test season (1998, 115 players, 21 All-Stars)",
+         "hybrid neural network stacked on random forest, AdaBoost and MLP: sensitivity 0.81 (random forest "
+         "alone: 0.52)"],
+        ["This project", "the All-Stars of season s, from season s-1 statistics",
+         "nine unseen seasons, 2018-2026",
+         f"{selected.upper()}: ROC-AUC {f3(sel_test['roc_auc'])}, PR-AUC {f3(sel_test['pr_auc'])}, recall "
+         f"{f3(sel_test['recall'])}"],
+    ], [3.6 * cm, 5 * cm, 3.6 * cm, CONTENT_WIDTH - 12.2 * cm], highlight_rows=[3]),
+    Spacer(1, 4),
+    p("Nguyen et al. ask the same question as we do, next season from this season, so they are our real "
+      "benchmark. Our ROC-AUC is higher, but the comparison stops there: different years, a different split and "
+      "a different threshold policy. They tuned for recall, catching almost every All-Star at the price of many "
+      "false alarms, while we pick the threshold that balances precision and recall. ROC-AUC also flatters every "
+      "model when positives are rare, which is why we lead with PR-AUC instead."),
+    p(f"Arteta Albert et al. predict a season from its own statistics. We measured how optimistic this kind of "
+      f"setup is: on our data it lifts PR-AUC from {f3(leak.iloc[0]['pr_auc'])} to {f3(leak.iloc[1]['pr_auc'])}. On top of that,"
+      f" filtering out every player under 50 games removes most of the easy negatives before the model even "
+      f"starts. Their 0.81 also rests on 21 All-Stars from a single season, so it carries a wide margin of error. "
+      f"What both studies agree on is useful to us: tree ensembles are the usual reference, and Nguyen et al. "
+      f"found that deep learning did no better on data of this size. That is why random forest and gradient "
+      f"boosting are part of our benchmark in Week 3."),
+]
+
+# ---------------------------------------------------------------------------
 # 4. Week 2
 # ---------------------------------------------------------------------------
 rows = [["Model (validation 2011-2017)", "PR-AUC", "F1", "Hits@K"]]
@@ -243,7 +279,7 @@ for name in ["logistic_regression", "knn", "decision_tree", "svm_rbf"]:
     r = val_all.loc[name]
     rows.append([name.replace("_", " "), f3(r.pr_auc), f3(r.f1), pc(r.hits_at_k)])
 story += [
-    p("4. Week 2: baselines and a first AutoML (v0.1)", H1),
+    p("5. Week 2: baselines and a first AutoML (v0.1)", H1),
     p(f"Our AutoML v0.1 grid-searches four algorithms from the course, each with its own preprocessing and a "
       f"mutual-information feature selection whose size is part of the grid. Logistic regression comes out on "
       f"top with C = {lr_params['model__C']} and all features kept. The decision tree and the SVM lag well "
@@ -273,7 +309,7 @@ for name in order:
     rows.append([name.replace("_", " ") + (" (selected)" if name == selected else ""), f3(r.pr_auc),
                  test_ci.loc[name, "pr_auc"], f3(r.f1), pc(r.hits_at_k)])
 story += [
-    p("5. Week 3: stronger models and an ensemble (v0.2)", H1),
+    p("6. Week 3: stronger models and an ensemble (v0.2)", H1),
     p(f"We added a random forest, histogram gradient boosting, a rank-average ensemble of the three best "
       f"models and, as our algorithm from outside the course, a small neural network (MLP). Before running "
       f"the MLP we wrote down what we expected, following Grinsztajn, Oyallon and Varoquaux (NeurIPS 2022): on "
@@ -305,7 +341,7 @@ story += [
 # ---------------------------------------------------------------------------
 top_imp = imp.head(5)
 story += [
-    p("6. What the model relies on, and whether it ages", H1),
+    p("7. What the model relies on, and whether it ages", H1),
     p(f"Shuffling one feature at a time on validation shows what the {single_best.upper()} relies on. Past All-Star selections dominate (PR-AUC drops by {f3(top_imp.iloc[0].importance_mean)} "
       f"when they are shuffled), followed by " + ", ".join(label(r.feature) for r in top_imp.iloc[1:].itertuples()) +
       ". Age most likely matters because voters reward players in their prime and seldom pick a very young "
@@ -326,7 +362,7 @@ story += [
 # 7. Failures
 # ---------------------------------------------------------------------------
 story += [
-    p("7. Where it fails: the 2026 selection", H1),
+    p("8. Where it fails: the 2026 selection", H1),
     p(f"For 2026 the model found <b>{case_hits} of the {case_k}</b> All-Stars in its top {case_k}, ranked before "
       f"a single game was played. The mistakes are not random, and they tell us what the model cannot see."),
     *bullets([
@@ -352,10 +388,10 @@ story += [
 # ---------------------------------------------------------------------------
 top5 = ", ".join(forecast.head(5)["player"])
 story += [
-    p("8. Limits and next steps", H1),
+    p("9. Limits and next steps", H1),
     *bullets([
-        "D1-D4 are proposals and must be confirmed by both of us; changing one only means editing "
-        "src/config.py and rerunning the two notebooks.",
+        "Any of the decisions D1-D4 can be revisited by editing src/config.py and rerunning the two "
+        "notebooks; the whole report updates with them.",
         "Stats up to the All-Star break (D2 = b, via nba_api) would remove the blind spot on rookies and "
         "breakouts. It is the most promising extension.",
         "With nine test seasons, any difference of a few PR-AUC points stays within noise. Rolling the test window "
@@ -363,13 +399,19 @@ story += [
         f"As a demonstration, the model trained on 1981-2026 ranks for 2027: {top5}. This is a forecast; it "
         "cannot be checked before the end of January 2027.",
     ]),
-    p("9. Use of AI", H1),
+    p("10. Use of AI", H1),
     p("Our use of generative AI is documented in the ai_governance/ folder. PROMPT_LOG.md records the "
       "interactions (P-001 to P-006), and AI_AUDIT.md lists the flaws we caught in its outputs and how we "
       "fixed them (A-001 to A-004)."),
     p("References", H1),
     p("Grinsztajn, L., Oyallon, E., Varoquaux, G. (2022). Why do tree-based models still outperform deep "
       "learning on typical tabular data? NeurIPS 2022, Datasets and Benchmarks track. arXiv:2207.08815.", SMALL),
+    p("Nguyen, N. H., Nguyen, D. T. A., Ma, B., Hu, J. (2022). The application of machine learning and deep "
+      "learning in sport: predicting NBA players' performance and popularity. Journal of Information and "
+      "Telecommunication, 6(2), 217-235. doi:10.1080/24751839.2021.1977066.", SMALL),
+    p("Arteta Albert, A., de Mingo Lopez, L. F., Allbright, K., Gomez Blas, N. (2022). A Hybrid Machine "
+      "Learning Model for Predicting USA NBA All-Stars. Electronics, 11(1), 97. doi:10.3390/electronics11010097.",
+      SMALL),
     p("Ruta et al. (2025). ChatGPT for Univariate Statistics: Validation of AI-Assisted Data Analysis in "
       "Healthcare Research. PMC11845875 (cited in the course brief).", SMALL),
     p("Data: Kaggle, sumitrodatta/nba-aba-baa-stats, version 57 (CC0), pinned by SHA-256 in "

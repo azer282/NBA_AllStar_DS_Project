@@ -12,7 +12,7 @@ Predict whether an NBA player is selected as an All-Star in a given season from 
 - Week 1 — project definition and dataset selection (Augustin).
 - Week 2 — modelling table, temporal split, metrics, baselines, AutoML v0.1 (`notebooks/02_baseline_automl_v01.ipynb`, Basile).
 - Week 3 — random forest, gradient boosting, MLP, rank-average ensemble, drift check, 2026 case study (`notebooks/03_advanced_models_v02.ipynb`, Basile).
-- Decisions D1-D4 use proposed defaults (see `src/config.py` and `src/features/build_dataset.py`): **to be confirmed by both members**.
+- Decisions D1-D4 are set in `src/config.py` and implemented in `src/features/build_dataset.py`.
 
 ## Setup (Windows, Python 3.14)
 ```powershell
