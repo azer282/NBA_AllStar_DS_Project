@@ -68,8 +68,8 @@ statistical assumptions to check, and the fallback if they fail.
 - Author: Basile Chabrel
 - Module: 3, split, model selection, tuning
 - Goal: build the AutoML v0.1 pipeline with no way for validation or test rows to leak into training.
-- Iteration 1, bare prompt: "Do Week 2 of the ML project."
-- What came back and why it was not enough: too open. It leaves the split, the place where preprocessing is fitted, and the role of the test set to the model's discretion.
+- Iteration 1, bare prompt: "Select the best model and why"
+- What came back and why it was not enough: too open. "Best" on which data? The prompt says nothing about the split, where preprocessing is fitted, which metric decides, or whether the test seasons may be used to choose. Left unconstrained, the model can be picked on the test set, which is test-set leakage.
 - Iteration 2, constrained prompt (faithful summary): "Split by target season: train 1981-2010, validation 2011-2017, test 2018-2026. Imputation, scaling and feature selection must live inside one sklearn Pipeline. Choose algorithm, hyperparameters and threshold on validation only, through a PredefinedSplit; score the test seasons once at the end. Compare with non-learned baselines. Every random step uses SEED from src/config.py."
   - Schema given: the column list of `model_table_prev.csv` (identifiers, 45 features, target `all_star`).
   - Leakage boundary: no `fit` on validation or test rows; no player id or name as a feature.
