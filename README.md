@@ -35,6 +35,7 @@ python -m venv .venv
 .venv\Scripts\python.exe -m src.features.build_dataset   # writes data/processed/model_table_*.csv
 .venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace notebooks/02_baseline_automl_v01.ipynb
 .venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace notebooks/03_advanced_models_v02.ipynb
+.venv\Scripts\python.exe report/build_week2_3_pdf.py   # writes report/Week2-3_Modelling_and_Evaluation.pdf
 ```
 Outputs: `report/tables/week2_*.csv`, `report/tables/week3_*.csv`, `report/figures/fig5`-`fig8`.
 

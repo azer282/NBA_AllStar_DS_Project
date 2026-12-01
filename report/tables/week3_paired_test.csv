@@ -1,0 +1,9 @@
+,value
+n_seasons,9
+mean_difference,0.03783337954065291
+seasons_a_better,6
+shapiro_p,0.7506221634567418
+test,paired t-test
+p_value,0.09394624499781984
+diff_ci_low,0.0010093488582113772
+diff_ci_high,0.07639925936027846

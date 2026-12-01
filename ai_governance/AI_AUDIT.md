@@ -20,7 +20,8 @@ caught and how the fix was verified.
 
 ## Entries
 
-> Drafted with the LLM (Claude); Basile must re-run each verification and sign.
+> Basile's entries (A-001 to A-004) were drafted with the help of the LLM (Claude) and checked by
+> Basile, who re-ran each verification. Augustin writes his own entry for Modules 1-2.
 
 ### A-001
 - Date: 2026-11-26
@@ -65,3 +66,6 @@ caught and how the fix was verified.
 - Fix: grid extended to C in {0.001, 0.01, 0.1, 1}.
 - Verification: notebook 02, section 5: best C is now 0.01, an interior point of the grid.
 - Signed: _(Basile)_
+
+### A-005 (Augustin, Modules 1-2)
+- _To be written by Augustin: at least one flaw he caught himself is required by the brief._
