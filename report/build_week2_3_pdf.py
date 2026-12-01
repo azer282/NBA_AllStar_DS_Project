@@ -73,11 +73,17 @@ def ascii_fold(text):
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
 
 
+BLOCKS = []  # plain description of the document, used by --dump-json for the Word version
+
+
 def p(text, style=BODY):
+    kind = {"h1": "h1", "title": "title", "meta": "meta", "small": "small", "caption": "caption"}.get(style.name, "p")
+    BLOCKS.append({"kind": kind, "text": text})
     return Paragraph(ascii_fold(text), style)
 
 
 def bullets(items):
+    BLOCKS.append({"kind": "bullets", "items": list(items)})
     return [Paragraph(ascii_fold(t), BULLET, bulletText="•") for t in items]
 
 
@@ -90,6 +96,8 @@ def pc(x, digits=1):
 
 
 def table(rows, col_widths, highlight_rows=(), font_size=8):
+    BLOCKS.append({"kind": "table", "rows": [[str(c) for c in r] for r in rows],
+                   "widths": [float(w) for w in col_widths], "highlight": list(highlight_rows)})
     style = ParagraphStyle("cell", parent=SMALL, fontSize=font_size, leading=font_size + 2)
     bold = ParagraphStyle("cellb", parent=style, fontName="Helvetica-Bold")
     data = [[Paragraph(str(c), bold if i == 0 else style) for c in row] for i, row in enumerate(rows)]
@@ -103,10 +111,11 @@ def table(rows, col_widths, highlight_rows=(), font_size=8):
 
 
 def figure(file_name, caption, width=CONTENT_WIDTH):
+    BLOCKS.append({"kind": "figure", "file": str(FIGURES_DIR / file_name), "width": float(width)})
     img = Image(str(FIGURES_DIR / file_name))
     img.drawHeight = img.imageHeight * width / img.imageWidth
     img.drawWidth = width
-    return KeepTogether([img, Spacer(1, 2), p(caption, CAPTION)])
+    return KeepTogether([img, Spacer(1, 2), p(caption, CAPTION)])  # caption recorded after the figure
 
 
 def footer(canvas, doc):
@@ -355,10 +364,9 @@ story += [
         "cannot be checked before the end of January 2027.",
     ]),
     p("9. Use of AI", H1),
-    p("Code and text for these two weeks were drafted with an LLM (Claude) and checked by Basile. The "
-      "interactions are logged in ai_governance/PROMPT_LOG.md (P-001 to P-006). Four flaws we caught in its "
-      "output, including the leaky end-of-season setup and a metric that needed a column we do not have, are "
-      "documented with their fixes in ai_governance/AI_AUDIT.md (A-001 to A-004)."),
+    p("Our use of generative AI is documented in the ai_governance/ folder. PROMPT_LOG.md records the "
+      "interactions (P-001 to P-006), and AI_AUDIT.md lists the flaws we caught in its outputs and how we "
+      "fixed them (A-001 to A-004)."),
     p("References", H1),
     p("Grinsztajn, L., Oyallon, E., Varoquaux, G. (2022). Why do tree-based models still outperform deep "
       "learning on typical tabular data? NeurIPS 2022, Datasets and Benchmarks track. arXiv:2207.08815.", SMALL),
@@ -377,6 +385,11 @@ def main() -> None:
                             subject="ML-2026 ESILV - modelling and evaluation")
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
     print(f"Wrote {OUT_PDF.relative_to(PROJECT_ROOT)}")
+    if "--dump-json" in sys.argv:  # used to build the Word version of the same report
+        import json
+        out = Path(sys.argv[sys.argv.index("--dump-json") + 1])
+        out.write_text(json.dumps(BLOCKS, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"Wrote {out}")
 
 
 if __name__ == "__main__":
