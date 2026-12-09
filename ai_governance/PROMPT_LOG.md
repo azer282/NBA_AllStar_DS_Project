@@ -50,23 +50,23 @@ One entry per significant LLM interaction. Each entry is written and signed by i
 ### P-003
 - Date: 2026-11-27
 - Author: Basile Chabrel
-- Module: 3 (split, model selection, hyperparameter tuning)
-- Goal: build the AutoML v0.1 pipeline without leakage.
-- Bare prompt: "Do the Week 2 of the ML project."
-- Constrained prompt (faithful summary): "Use the temporal split by season (train 1981-2010, validation 2011-2017, test 2018-2026). Fit imputation/scaling/feature selection inside a sklearn Pipeline. Select models and thresholds on validation only, score the test seasons once. Compare to non-learned baselines. Use SEED from src/config.py everywhere."
-- What the LLM got wrong / had to be corrected: feature selection was not seeded (A-003); the first logistic-regression grid had its best value on the edge of the grid (A-004).
-- What we changed / kept: seeded mutual information; extended the grid; `refit=False` + refit on train only so that the validation scores used for the threshold stay out-of-sample.
+- Module: 3 (threshold selection, hyperparameter tuning v0.1)
+- Goal: keep the validation scores out-of-sample when we choose the decision threshold after the grid search.
+- Bare prompt: "Tune the logistic regression with GridSearchCV."
+- Constrained prompt (faithful summary): "In src/models/automl_v01.py, GridSearchCV uses a PredefinedSplit (train seasons 1981-2010 = -1, validation seasons 2011-2017 = 0). After the search we pick the F1 threshold on the validation scores. With refit=True, is the final model refitted on train + validation? If yes, the validation scores used for the threshold are in-sample: how do we avoid that without changing the split? Keep SelectKBest(mutual_info_classif) inside the Pipeline and use SEED from src/config.py."
+- What the LLM got wrong / had to be corrected: the answer on refit was correct, but the code it generated left mutual_info_classif without a random_state, so two runs could keep different features (A-003). It also kept the first C grid even though the best value, C = 0.01, was the smallest one tried (A-004).
+- What we changed / kept: `refit=False`, then a manual refit of the best setting on the train seasons only, so the validation scores stay out-of-sample for the threshold; `partial(mutual_info_classif, random_state=SEED)`; C grid extended to {0.001, 0.01, 0.1, 1}.
 - Linked audit entries: A-003, A-004
 - Signed: _(Basile)_
 
 ### P-004
 - Date: 2026-11-27
 - Author: Basile Chabrel
-- Module: 3 (algorithm outside the course, Week 3)
-- Goal: choose and justify an out-of-course algorithm with a scientific reference.
-- Bare prompt: "Add a deep learning model."
-- Constrained prompt (faithful summary): "Pick an algorithm outside the course, justify it with a real, checkable paper, state a hypothesis before running it, and compare it with the baseline and v0.1 under the same protocol."
-- What the LLM got wrong / had to be corrected: _(to fill by Basile after checking the reference and the numbers himself)_
-- What we changed / kept: MLP; reference Grinsztajn, Oyallon & Varoquaux, NeurIPS 2022, arXiv:2207.08815 (hypothesis: tree ensembles >= MLP on ~10K-row tabular data). Result: the hypothesis did NOT hold on validation (MLP best by a small margin, within noise) - reported as such.
+- Module: 3 (MLP, algorithm outside the course, Week 3)
+- Goal: compare the MLP fairly with the class-weighted models, even though MLPClassifier has no class_weight option.
+- Bare prompt: "Add an MLP to the benchmark."
+- Constrained prompt (faithful summary): "MLPClassifier has no class_weight, while our other v0.2 models use class_weight='balanced'. We do not want SMOTE: a synthetic player-season has no basketball meaning. Our main metric is PR-AUC, which only depends on the ranking, and the F1 threshold is tuned on validation 2011-2017. Is this enough to compare the MLP with gradient boosting on the same PredefinedSplit? Grid on hidden_layer_sizes and alpha only, same imputer and scaler as v0.1, SEED from src/config.py. Before running it, tell us what Grinsztajn, Oyallon & Varoquaux (NeurIPS 2022, arXiv:2207.08815) would predict for 11,482 training rows."
+- What the LLM got wrong / had to be corrected: the proposed grid had alpha in {1e-4, 1e-2, 1.0} and the selected value was 1.0, the largest one, with (64, 32), the largest architecture. The LLM did not flag it, although this is the same grid-edge problem as A-004. We noticed it after the Week 3 run and did not extend the grid.
+- What we changed / kept: no resampling; MLP ranked by PR-AUC with the threshold tuned on validation. Hypothesis written before the run: tree ensembles >= MLP on ~10K-row tabular data. Result: the MLP was first on validation (0.758 vs 0.741 for gradient boosting), within noise, so the hypothesis did not hold on point estimates and is reported as such. The grid edge is listed as a limitation in the final report.
 - Linked audit entries: -
 - Signed: _(Basile)_
