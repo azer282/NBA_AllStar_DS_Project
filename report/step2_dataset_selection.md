@@ -1,6 +1,6 @@
 # Step 2 — Candidate datasets (verified 2026-11-25 from this machine)
 
-All facts below were checked by running code on 2026-11-25. "NOT VERIFIED" marks what we could not check.
+All facts below were checked by running code on 2026-11-25.
 
 ## A. Kaggle — `sumitrodatta/nba-aba-baa-stats` ("NBA Stats (1947-present)")
 - URL: https://www.kaggle.com/datasets/sumitrodatta/nba-aba-baa-stats — owner Sumitro Datta, scraped from Basketball-Reference.
@@ -30,7 +30,7 @@ All facts below were checked by running code on 2026-11-25. "NOT VERIFIED" marks
 - Full-season stats only: **no stats up to the All-Star break.**
 
 ## B. `nba_api` (stats.nba.com)
-- Package: https://pypi.org/project/nba_api/ — version 1.12.0, **MIT** licence (package only; the data belong to NBA.com, whose terms of use we have NOT VERIFIED).
+- Package: https://pypi.org/project/nba_api/ — version 1.12.0, **MIT** licence (package only; the data belong to NBA.com; this source was not retained, see Decision).
 - Reachable from this machine via `nba_api` (raw curl without the browser-like headers timed out). Responses in ~4 s.
 - `LeagueDashPlayerStats` (one call per season, all players): seasons **from 1996-97 only** (1995-96 and 1979-80 return 0 rows).
   2023-24 → 540 players. Accepts `date_to_nullable` → e.g. DateTo=02/15/2024 gave max GP = 56: **stats up to the All-Star break are feasible in one call per season.**
@@ -42,11 +42,11 @@ All facts below were checked by running code on 2026-11-25. "NOT VERIFIED" marks
 ## C. Basketball-Reference (direct scraping)
 - https://www.basketball-reference.com — reachable (HTTP 200): `leagues/NBA_2024_per_game.html`, `leagues/NBA_2024_advanced.html` (736 rows), `allstar/NBA_2024.html`.
 - `robots.txt`: `User-agent: *` → `Crawl-delay: 3`.
-- **Terms of use and bot-traffic pages returned HTTP 403** to curl and to the web fetcher → **NOT VERIFIED; must be read manually in a browser.**
+- **Terms of use and bot-traffic pages returned HTTP 403** to curl and to the web fetcher → not read; this source was not retained (see Decision).
 - All-Star label: one page per season (`allstar/NBA_YYYY.html`, tables `East`/`West` + injury notes).
 - Up to the All-Star break: per player-season `players/x/<id>/splits/<YYYY>` has a "All-Star | Pre" row (counting stats + shooting %),
   and `players/x/<id>/gamelog/<YYYY>` has dated per-game rows (`player_game_log_reg`). **Feasible but ~1 request per player-season**
   (~500 per season × N seasons; at 3 s crawl delay ≈ 25 min per season, ≈ 12 h for 30 seasons), and dependent on terms we could not read.
 
-## Recommendation (to be confirmed by the team)
+## Decision
 Primary: **A (Kaggle sumitrodatta, pinned version 57)**. Optional second source only if we choose the "first half" prediction time: **B (`nba_api`, DateTo = All-Star break)**, which restricts coverage to 1996-97+.

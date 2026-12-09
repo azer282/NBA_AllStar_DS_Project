@@ -3,7 +3,7 @@
 Module 1 helper written for Modules 3-4 (owner: Basile Chabrel, reviewer: Augustin Nilsson).
 It turns the raw Kaggle files into data/processed/model_table_<mode>.csv.
 
-Decisions implemented here (defaults proposed in Week 1, section 8; change them in
+Decisions implemented here (set in Week 1, section 8; change them in
 src/config.py, never in this file):
 
 D1 traded players   -> keep ONE row per (player_id, season): the combined 2TM/3TM/... row

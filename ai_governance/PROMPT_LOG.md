@@ -28,8 +28,8 @@ statistical assumptions to check, and the fallback if they fail.
 ## Entries
 
 > Basile's entries (P-001 to P-005) were drafted with the help of the LLM (Claude), from the
-> actual conversation history, then read and corrected by Basile. Augustin writes his own
-> entries for Modules 1-2.
+> actual conversation history, then read and corrected by Basile. Each member writes and signs
+> his own entries.
 
 ### P-001
 - Date: 2026-11-26
@@ -110,6 +110,3 @@ statistical assumptions to check, and the fallback if they fail.
 - What we kept / changed: `paired_season_test` in `src/evaluation/metrics.py` and section 4 of notebook 03. Result: Shapiro p = 0.75, so the t-test applies; mean gain +0.038 PR-AUC, model better in 6 of 9 seasons, p = 0.094. Not significant at 5 %. The bootstrap interval only just excludes zero, but with nine seasons a percentile bootstrap is known to be too narrow, so we do not call the gain proven.
 - Linked audit entries: none
 - Signed: _(Basile)_
-
-### P-006 (Augustin, Modules 1-2)
-- _To be written by Augustin: at least one entry of his own is required (statistical tests of Module 2, for example)._
