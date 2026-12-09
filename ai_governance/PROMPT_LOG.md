@@ -115,15 +115,15 @@ statistical assumptions to check, and the fallback if they fail.
 - Date: 2026-12-01
 - Author: Basile Chabrel
 - Module: 3-4, written explanations (notebook text, Weeks 2-3 report)
-- Goal: declare that the prose of notebooks 02-03 and of `report/Week2-3_Modelling_and_Evaluation.pdf` was drafted with the LLM.
+- Goal: declare that the prose of notebooks 02-03 and of the Week 2 and Week 3 reports (`report/Week2_Data_Baselines_AutoML.pdf`, `report/Week3_Advanced_Models.pdf`) was drafted with the LLM.
 - Iteration 1, bare prompt: "Write the report for Weeks 2 and 3."
 - What came back and why it was not enough: generic text that could describe any project, with claims not tied to our numbers.
 - Iteration 2, constrained prompt (faithful summary): "Write in English, plainly, as a student would explain it to the teacher. Every number must be read from the CSV files in report/tables, never typed by hand. Report confidence intervals and the paired test, discuss where the model fails with named players and reasons from basketball, and say clearly what is not proven."
   - Schema given: the list of result tables and figures.
-  - Leakage boundary: no number from memory; the PDF script reads the tables.
+  - Leakage boundary: no number from memory; every number is read from the tables.
   - Assumptions to check: every claim in the text matches a table.
   - Fallback: if a claim cannot be traced to a table, cut it.
-- What we kept / changed: the drafts were reread and corrected by Basile. Numbers are inserted by `report/build_week2_3_pdf.py`.
+- What we kept / changed: the drafts were reread and corrected by Basile. Numbers are taken from the CSV files in `report/tables`; the Word documents were then edited by hand.
 - Linked audit entries: none
 - Signed: _(Basile)_
 
