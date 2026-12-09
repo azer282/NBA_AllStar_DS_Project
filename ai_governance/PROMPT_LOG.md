@@ -27,7 +27,7 @@ statistical assumptions to check, and the fallback if they fail.
 
 ## Entries
 
-> Basile's entries (P-001 to P-006) were drafted with the help of the LLM (Claude), from the
+> Basile's entries (P-001 to P-005) were drafted with the help of the LLM (Claude), from the
 > actual conversation history, then read and corrected by Basile. Augustin writes his own
 > entries for Modules 1-2.
 
@@ -111,21 +111,5 @@ statistical assumptions to check, and the fallback if they fail.
 - Linked audit entries: none
 - Signed: _(Basile)_
 
-### P-006
-- Date: 2026-12-01
-- Author: Basile Chabrel
-- Module: 3-4, written explanations (notebook text, Weeks 2-3 report)
-- Goal: declare that the prose of notebooks 02-03 and of the Week 2 and Week 3 reports (`report/Week2_Data_Baselines_AutoML.pdf`, `report/Week3_Advanced_Models.pdf`) was drafted with the LLM.
-- Iteration 1, bare prompt: "Write the report for Weeks 2 and 3."
-- What came back and why it was not enough: generic text that could describe any project, with claims not tied to our numbers.
-- Iteration 2, constrained prompt (faithful summary): "Write in English, plainly, as a student would explain it to the teacher. Every number must be read from the CSV files in report/tables, never typed by hand. Report confidence intervals and the paired test, discuss where the model fails with named players and reasons from basketball, and say clearly what is not proven."
-  - Schema given: the list of result tables and figures.
-  - Leakage boundary: no number from memory; every number is read from the tables.
-  - Assumptions to check: every claim in the text matches a table.
-  - Fallback: if a claim cannot be traced to a table, cut it.
-- What we kept / changed: the drafts were reread and corrected by Basile. Numbers are taken from the CSV files in `report/tables`; the Word documents were then edited by hand.
-- Linked audit entries: none
-- Signed: _(Basile)_
-
-### P-007 (Augustin, Modules 1-2)
+### P-006 (Augustin, Modules 1-2)
 - _To be written by Augustin: at least one entry of his own is required (statistical tests of Module 2, for example)._
