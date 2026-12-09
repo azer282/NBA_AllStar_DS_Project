@@ -66,24 +66,32 @@ statistical assumptions to check, and the fallback if they fail.
 ### P-003
 - Date: 2026-11-27
 - Author: Basile Chabrel
-- Module: 3 (threshold selection, hyperparameter tuning v0.1)
+- Module: 3, threshold selection and hyperparameter tuning (v0.1)
 - Goal: keep the validation scores out-of-sample when we choose the decision threshold after the grid search.
-- Bare prompt: "Tune the logistic regression with GridSearchCV."
-- Constrained prompt (faithful summary): "In src/models/automl_v01.py, GridSearchCV uses a PredefinedSplit (train seasons 1981-2010 = -1, validation seasons 2011-2017 = 0). After the search we pick the F1 threshold on the validation scores. With refit=True, is the final model refitted on train + validation? If yes, the validation scores used for the threshold are in-sample: how do we avoid that without changing the split? Keep SelectKBest(mutual_info_classif) inside the Pipeline and use SEED from src/config.py."
-- What the LLM got wrong / had to be corrected: the answer on refit was correct, but the code it generated left mutual_info_classif without a random_state, so two runs could keep different features (A-003). It also kept the first C grid even though the best value, C = 0.01, was the smallest one tried (A-004).
-- What we changed / kept: `refit=False`, then a manual refit of the best setting on the train seasons only, so the validation scores stay out-of-sample for the threshold; `partial(mutual_info_classif, random_state=SEED)`; C grid extended to {0.001, 0.01, 0.1, 1}.
+- Iteration 1, bare prompt: "Tune the logistic regression with GridSearchCV."
+- What came back and why it was not enough: the prompt says nothing about our PredefinedSplit, nor that the F1 threshold is picked afterwards on the validation scores. Nothing in it guards against GridSearchCV's default `refit=True`, which refits the best model on train + validation and makes those scores in-sample.
+- Iteration 2, constrained prompt (faithful summary): "In src/models/automl_v01.py, GridSearchCV uses a PredefinedSplit (train seasons 1981-2010 = -1, validation seasons 2011-2017 = 0). After the search we pick the F1 threshold on the validation scores. With refit=True, is the final model refitted on train + validation? If yes, the validation scores used for the threshold are in-sample: how do we avoid that without changing the split? Keep SelectKBest(mutual_info_classif) inside the Pipeline and use SEED from src/config.py."
+  - Schema given: `src/models/automl_v01.py`, PredefinedSplit with train seasons 1981-2010 (-1) and validation seasons 2011-2017 (0).
+  - Leakage boundary: the validation scores used for the threshold must come from a model that never saw the validation seasons; the split itself does not change.
+  - Assumptions to check: whether `refit=True` refits on train + validation; that every random step (here mutual_info_classif) is seeded.
+  - Fallback: if the refit does include validation, switch to `refit=False` and refit the best setting on the train seasons only.
+- What we kept / changed: the answer on refit was correct, but the code it generated had two flaws. It left mutual_info_classif without a random_state, so two runs could keep different features (A-003). It also kept the first C grid even though the best value, C = 0.01, was the smallest one tried (A-004). Kept: `refit=False`, then a manual refit of the best setting on the train seasons only, so the validation scores stay out-of-sample for the threshold; `partial(mutual_info_classif, random_state=SEED)`; C grid extended to {0.001, 0.01, 0.1, 1}.
 - Linked audit entries: A-003, A-004
 - Signed: _(Basile)_
 
 ### P-004
 - Date: 2026-11-27
 - Author: Basile Chabrel
-- Module: 3 (MLP, algorithm outside the course, Week 3)
+- Module: 3, MLP, algorithm outside the course (Week 3)
 - Goal: compare the MLP fairly with the class-weighted models, even though MLPClassifier has no class_weight option.
-- Bare prompt: "Add an MLP to the benchmark."
-- Constrained prompt (faithful summary): "MLPClassifier has no class_weight, while our other v0.2 models use class_weight='balanced'. We do not want SMOTE: a synthetic player-season has no basketball meaning. Our main metric is PR-AUC, which only depends on the ranking, and the F1 threshold is tuned on validation 2011-2017. Is this enough to compare the MLP with gradient boosting on the same PredefinedSplit? Grid on hidden_layer_sizes and alpha only, same imputer and scaler as v0.1, SEED from src/config.py. Before running it, tell us what Grinsztajn, Oyallon & Varoquaux (NeurIPS 2022, arXiv:2207.08815) would predict for 11,482 training rows."
-- What the LLM got wrong / had to be corrected: the proposed grid had alpha in {1e-4, 1e-2, 1.0} and the selected value was 1.0, the largest one, with (64, 32), the largest architecture. The LLM did not flag it, although this is the same grid-edge problem as A-004. We noticed it after the Week 3 run and did not extend the grid.
-- What we changed / kept: no resampling; MLP ranked by PR-AUC with the threshold tuned on validation. Hypothesis written before the run: tree ensembles >= MLP on ~10K-row tabular data. Result: the MLP was first on validation (0.758 vs 0.741 for gradient boosting), within noise, so the hypothesis did not hold on point estimates and is reported as such. The grid edge is listed as a limitation in the final report.
+- Iteration 1, bare prompt: "Add an MLP to the benchmark."
+- What came back and why it was not enough: the prompt does not say that MLPClassifier has no class_weight while our other v0.2 models use class_weight='balanced'. It leaves open either an unfair comparison or resampling such as SMOTE, and it states no expected result, so the comparison could not test anything.
+- Iteration 2, constrained prompt (faithful summary): "MLPClassifier has no class_weight, while our other v0.2 models use class_weight='balanced'. We do not want SMOTE: a synthetic player-season has no basketball meaning. Our main metric is PR-AUC, which only depends on the ranking, and the F1 threshold is tuned on validation 2011-2017. Is this enough to compare the MLP with gradient boosting on the same PredefinedSplit? Grid on hidden_layer_sizes and alpha only, same imputer and scaler as v0.1, SEED from src/config.py. Before running it, tell us what Grinsztajn, Oyallon & Varoquaux (NeurIPS 2022, arXiv:2207.08815) would predict for 11,482 training rows."
+  - Schema given: 11,482 training rows; same imputer and scaler as v0.1; grid on hidden_layer_sizes and alpha only.
+  - Leakage boundary: same PredefinedSplit, threshold tuned on validation 2011-2017 only; no synthetic rows.
+  - Assumptions to check: that PR-AUC, which only depends on the ranking, makes class weighting unnecessary for a fair comparison; what the reference predicts for a table of this size.
+  - Fallback: if the hypothesis written before the run does not hold, report it as such rather than change the protocol.
+- What we kept / changed: no resampling; MLP ranked by PR-AUC with the threshold tuned on validation. Hypothesis written before the run: tree ensembles >= MLP on ~10K-row tabular data. Result: the MLP was first on validation (0.758 vs 0.741 for gradient boosting), within noise, so the hypothesis did not hold on point estimates and is reported as such. One flaw: the proposed grid had alpha in {1e-4, 1e-2, 1.0}, and the selected values were alpha = 1.0 and (64, 32), the largest of their grids. The LLM did not flag it, although this is the same grid-edge problem as A-004. We noticed it after the Week 3 run and did not extend the grid (A-005).
 - Linked audit entries: A-005
 - Signed: _(Basile)_
 
