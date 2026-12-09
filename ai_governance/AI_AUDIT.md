@@ -65,3 +65,14 @@ caught and how the fix was verified.
 - Fix: grid extended to C in {0.001, 0.01, 0.1, 1}.
 - Verification: notebook 02, section 5: best C is now 0.01, an interior point of the grid.
 - Signed: _(Basile)_
+
+### A-005
+- Date: 2026-11-27
+- Author: Basile Chabrel
+- Module: 3 (MLP, algorithm outside the course, Week 3)
+- Linked prompt: P-004
+- Flaw caught: the MLP grid proposed by the LLM was alpha in {1e-4, 1e-2, 1.0} and hidden_layer_sizes in {(32,), (64, 32)}. The selected setting is alpha = 1.0 and (64, 32): both are the largest values of their grid, so the optimum may lie outside it. The LLM did not flag this, although it is the same problem we had already corrected for the logistic regression in A-004.
+- Root cause: the grid was written before looking at where the optimum fell, and the lesson of A-004 was applied to the logistic regression only, not carried over to the new v0.2 models.
+- Fix: not fixed in v0.2. We did not extend the grid, so that the test seasons would not be scored again with new settings. The grid edge is reported as a limitation in the final report (Section 7, "Grid boundaries"), together with the other models whose selected value is on the edge (gradient boosting learning rate, k-NN 150 neighbours, SVM C).
+- Verification: notebook 03, model selection output: best_params for mlp = {'model__alpha': 1.0, 'model__hidden_layer_sizes': (64, 32)}; grid defined in `src/models/advanced_v02.py`.
+- Signed: _(Basile)_
