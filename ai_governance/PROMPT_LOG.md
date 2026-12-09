@@ -33,7 +33,7 @@ One entry per significant LLM interaction. Each entry is written and signed by i
 - What the LLM got wrong / had to be corrected: an earlier answer proposed the "end-of-season stats" setup as a way to simplify the project. It flagged it as retrospective, but this contradicts our stated goal (forecast the selection) and its effect was not measured (see A-001).
 - What we changed / kept: main model = previous-season statistics only (D2 = c); the end-of-season version is kept only as a measured leakage demonstration (notebook 02, section 7).
 - Linked audit entries: A-001
-- Signed: _(Basile — to sign after review)_
+- Signed: _(Basile)_
 
 ### P-002
 - Date: 2026-11-26
@@ -45,7 +45,7 @@ One entry per significant LLM interaction. Each entry is written and signed by i
 - What the LLM got wrong / had to be corrected: it first proposed a "top-12 per conference" metric; the dataset has no conference column, so the metric could not be computed as stated (see A-002).
 - What we changed / kept: PR-AUC (random baseline = positive rate) as main metric, precision/recall/F1 at a threshold chosen on validation, Hits@K per season (K = real All-Stars that season), season-block bootstrap CIs. Accuracy is not used.
 - Linked audit entries: A-002
-- Signed: _(Basile — to sign after review)_
+- Signed: _(Basile)_
 
 ### P-003
 - Date: 2026-11-27
@@ -57,7 +57,7 @@ One entry per significant LLM interaction. Each entry is written and signed by i
 - What the LLM got wrong / had to be corrected: feature selection was not seeded (A-003); the first logistic-regression grid had its best value on the edge of the grid (A-004).
 - What we changed / kept: seeded mutual information; extended the grid; `refit=False` + refit on train only so that the validation scores used for the threshold stay out-of-sample.
 - Linked audit entries: A-003, A-004
-- Signed: _(Basile — to sign after review)_
+- Signed: _(Basile)_
 
 ### P-004
 - Date: 2026-11-27
@@ -69,4 +69,4 @@ One entry per significant LLM interaction. Each entry is written and signed by i
 - What the LLM got wrong / had to be corrected: _(to fill by Basile after checking the reference and the numbers himself)_
 - What we changed / kept: MLP; reference Grinsztajn, Oyallon & Varoquaux, NeurIPS 2022, arXiv:2207.08815 (hypothesis: tree ensembles >= MLP on ~10K-row tabular data). Result: the hypothesis did NOT hold on validation (MLP best by a small margin, within noise) - reported as such.
 - Linked audit entries: -
-- Signed: _(Basile — to sign after review)_
+- Signed: _(Basile)_

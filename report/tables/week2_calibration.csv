@@ -1,0 +1,4 @@
+,brier,mean_predicted,observed_rate
+validation_raw,0.0599,0.1688,0.0537
+test_raw,0.0567,0.1596,0.0481
+test_calibrated,0.0257,0.0515,0.0481
