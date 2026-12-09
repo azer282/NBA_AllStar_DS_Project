@@ -83,6 +83,40 @@ def season_bootstrap_ci(frame: pd.DataFrame, threshold: float, score_col: str = 
     })
 
 
+def paired_season_test(per_season_a: pd.Series, per_season_b: pd.Series, alpha: float = 0.05,
+                       n_boot: int = N_BOOTSTRAP, seed: int = SEED) -> dict:
+    """Is model A better than model B? Paired comparison on per-season scores.
+
+    Each test season gives one paired difference d = A - B (same players, same season).
+    1. Shapiro-Wilk on d: the paired t-test assumes d is roughly normal.
+    2. If normality is not rejected -> paired t-test; otherwise fall back to the
+       Wilcoxon signed-rank test, which only assumes a symmetric distribution of d.
+    3. Always report a bootstrap 95% CI of the mean difference (no distribution assumption).
+    With only ~9 test seasons the power is low: a non-significant result means
+    "not shown", not "no difference".
+    """
+    from scipy import stats
+
+    d = (per_season_a - per_season_b.reindex(per_season_a.index)).dropna().to_numpy()
+    shapiro_p = stats.shapiro(d).pvalue
+    if shapiro_p > alpha:
+        test_name, p_value = "paired t-test", stats.ttest_1samp(d, 0.0).pvalue  # = paired t-test on A, B
+    else:
+        test_name, p_value = "Wilcoxon signed-rank (fallback)", stats.wilcoxon(d).pvalue
+    rng = np.random.default_rng(seed)
+    boot = rng.choice(d, size=(n_boot, len(d)), replace=True).mean(axis=1)
+    return {
+        "n_seasons": len(d),
+        "mean_difference": float(d.mean()),
+        "seasons_a_better": int((d > 0).sum()),
+        "shapiro_p": float(shapiro_p),
+        "test": test_name,
+        "p_value": float(p_value),
+        "diff_ci_low": float(np.quantile(boot, 0.025)),
+        "diff_ci_high": float(np.quantile(boot, 0.975)),
+    }
+
+
 def calibration_summary(y_true, proba) -> dict:
     """Brier score (lower is better) and mean predicted vs observed rate."""
     return {

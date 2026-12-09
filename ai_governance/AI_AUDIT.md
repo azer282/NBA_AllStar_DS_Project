@@ -20,7 +20,8 @@ caught and how the fix was verified.
 
 ## Entries
 
-> Drafted with the LLM (Claude); Basile must re-run each verification and sign.
+> Basile's entries (A-001 to A-005) were drafted with the help of the LLM (Claude) and checked by
+> Basile, who re-ran each verification. Augustin writes his own entry for Modules 1-2.
 
 ### A-001
 - Date: 2026-11-26
@@ -76,3 +77,6 @@ caught and how the fix was verified.
 - Fix: not fixed in v0.2. We did not extend the grid, so that the test seasons would not be scored again with new settings. The grid edge is reported as a limitation in the final report (Section 7, "Grid boundaries"), together with the other models whose selected value is on the edge (gradient boosting learning rate, k-NN 150 neighbours, SVM C).
 - Verification: notebook 03, model selection output: best_params for mlp = {'model__alpha': 1.0, 'model__hidden_layer_sizes': (64, 32)}; grid defined in `src/models/advanced_v02.py`.
 - Signed: _(Basile)_
+
+### A-006 (Augustin, Modules 1-2)
+- _To be written by Augustin: at least one flaw he caught himself is required by the brief._

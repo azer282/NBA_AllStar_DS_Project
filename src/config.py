@@ -40,7 +40,7 @@ RAW_MANIFEST_PATH = PROJECT_ROOT / "data" / "raw_manifest.json"
 TARGET_COL = "all_star"  # binary target: 1 = selected as All-Star that season
 
 # ---------------------------------------------------------------------------
-# Week 2 decisions (proposed defaults, to be confirmed by the team)
+# Week 2 decisions D1-D4 (see src/features/build_dataset.py for the reasons)
 # ---------------------------------------------------------------------------
 # D4: target seasons. 1981 is the first season whose previous season (1980) has
 # 3-point statistics. Seasons without a label (1999 lockout) are dropped automatically.
